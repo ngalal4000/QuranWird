@@ -36,23 +36,20 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       - name: Check built APK before upload
-        run: ls -lh "$RUNNER_TEMP/QuranWird.apk"
+        run: |
+          APK="$RUNNER_TEMP/QuranWird.apk"
+          [ -f "$APK" ] || APK="QuranWird/app/build/outputs/apk/debug/app-debug.apk"
+          ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
           name: QuranWird-apk
-          path: ${{ runner.temp }}/QuranWird.apk
+          path: |
+            ${{ runner.temp }}/QuranWird.apk
+            QuranWird/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
-      - name: Upload or replace APK release
+      - run: |
+          APK="$RUNNER_TEMP/QuranWird.apk"
+          [ -f "$APK" ] || APK="QuranWird/app/build/outputs/apk/debug/app-debug.apk"
+          gh release create "v${{ github.run_number }}-${{ github.run_id }}" "$APK" --title "QuranWird" --notes "APK"
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="v${{ github.run_number }}"
-          APK_SRC="QuranWird/app/build/outputs/apk/debug/app-debug.apk"
-          if [ -f "$RUNNER_TEMP/QuranWird.apk" ]; then
-            APK_SRC="$RUNNER_TEMP/QuranWird.apk"
-          fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK_SRC" --clobber
-          else
-            gh release create "$TAG" "$APK_SRC" --title "QuranWird" --notes "APK"
-          fi
