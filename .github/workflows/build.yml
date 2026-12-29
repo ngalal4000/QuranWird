@@ -35,22 +35,6 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      - name: Check built APK before upload
-        run: |
-          APK="$RUNNER_TEMP/QuranWird.apk"
-          [ -f "$APK" ] || APK="QuranWird/app/build/outputs/apk/debug/app-debug.apk"
-          ls -lh "$APK"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: QuranWird-apk
-          path: |
-            ${{ runner.temp }}/QuranWird.apk
-            QuranWird/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: warn
-      - run: |
-          TAG="v${{ github.run_number }}-${{ github.run_id }}"
-          APK="$RUNNER_TEMP/QuranWird.apk"
-          [ -f "$APK" ] || APK="QuranWird/app/build/outputs/apk/debug/app-debug.apk"
-          gh release create "$TAG" "$APK" --title "QuranWird ($TAG)" --notes "APK"
+      - run: gh release create "v${{ github.run_number }}" "$RUNNER_TEMP/QuranWird.apk" --title "QuranWird" --notes "APK"
         env:
           GH_TOKEN: ${{ github.token }}
