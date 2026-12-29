@@ -35,6 +35,6 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      - run: gh release create "v${{ github.run_number }}" "$RUNNER_TEMP/QuranWird.apk" --title "QuranWird" --notes "APK"
+      - run: gh release create "v${{ github.run_id }}-${{ github.run_attempt }}" "$RUNNER_TEMP/QuranWird.apk" --title "QuranWird" --notes "APK"
         env:
           GH_TOKEN: ${{ github.token }}
